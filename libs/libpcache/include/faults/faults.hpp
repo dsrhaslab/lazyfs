@@ -6,6 +6,7 @@
 #include <optional>
 #include <atomic>
 #include <map>
+#include <stdexcept>
 #include <unordered_map>
 #include <unordered_set>
 #include <stdexcept>

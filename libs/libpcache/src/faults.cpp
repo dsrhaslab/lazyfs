@@ -331,11 +331,18 @@ SyncPagesF* SyncPagesF::tryCreate(const std::unordered_map<std::string,FaultPara
         if (!op.has_value()) op = "";
         if (!from.has_value()) from = "";
 
-        auto pages_parts = getParam<SyncPagesPartsF::Pages>(params_map, "pages", false, nullptr, SyncPagesPartsF::pages_parts_converter);
-
+        std::optional<SyncPagesPartsF::Pages> pages_parts;
         std::optional<vector<int>> pages_numbered;
+
+        try {
+            pages_parts = getParam<SyncPagesPartsF::Pages>(
+                params_map, "pages", false, nullptr, SyncPagesPartsF::pages_parts_converter);
+        } catch (const InvalidFault&) {
+            // Not a parts-style page selector; try a numbered list instead.
+        }
+
         if (!pages_parts.has_value()) {
-            pages_numbered = getParam<vector<int>>(params_map, "pages", false, vector_validator, vector_converter);
+            pages_numbered = getParam<vector<int>>(params_map, "pages", false, nullptr, vector_converter);
         }
 
         if (pages_parts.has_value() && pages_numbered.has_value()) {
@@ -422,7 +429,7 @@ SyncPagesPartsF::Pages SyncPagesPartsF::pages_parts_converter(const string& page
     else if (lower_pages == "first-and-last" || lower_pages == "first_and_last") return SyncPagesPartsF::Pages::FIRST_AND_LAST;
     else if (lower_pages == "interleaved") return SyncPagesPartsF::Pages::INTERLEAVED;
     else if (lower_pages == "random") return SyncPagesPartsF::Pages::RANDOM;
-    else throw std::invalid_argument("Invalid page type: " + pages + ". Valid options are: all, first-half, last-half, first, last, first-and-last, interleaved, random.");
+    else throw InvalidFault("Invalid page type: " + pages + ". Valid options are: all, first-half, last-half, first, last, first-and-last, interleaved, random.");
 }
 
 unordered_set<int> SyncPagesPartsF::filter_pages_to_sync (vector<int> pages_id) {

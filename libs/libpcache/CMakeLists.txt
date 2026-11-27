@@ -29,12 +29,12 @@ add_library (
 )
 
 target_compile_options(
-    pcache 
+    pcache
     PRIVATE ${warn_opts}
 )
 
 set_target_properties(
-    pcache 
+    pcache
     PROPERTIES
     VERSION ${PROJECT_VERSION_MAJOR}
     SOVERSION ${PROJECT_VERSION_MAJOR}
